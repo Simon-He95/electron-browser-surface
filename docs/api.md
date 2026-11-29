@@ -123,6 +123,7 @@ const surface = createBrowserSurface({
   partition: 'persist:my-browser',
   preload: inspectPreloadPath, // optional
   visible: false,
+  focusOnContextMenu: true, // default; opts out of page focus on right-click
 });
 
 surface.setBounds({ x, y, width, height });
@@ -135,9 +136,12 @@ await surface.destroy();
 replaces that temporary viewport. This keeps hidden CDP snapshot/eval/screenshot
 from measuring a zero-sized document.
 
-`createBrowserSurface` does not focus the page. CDP input is delivered to its
-`webContents` without changing the host's OS focus. `focus()` is for deliberate
-user focus handoff, not for agent input.
+`createBrowserSurface` does not focus the page during creation or navigation.
+CDP input is delivered to its `webContents` without changing the host's OS
+focus. `focus()` is for deliberate user focus handoff, not for agent input.
+The one automatic exception is `context-menu`: native views do not become first
+responder on right-click, so the surface focuses the page before host menu
+listeners run. Set `focusOnContextMenu: false` to opt out.
 
 `clipRectToWindowContent(window, rect)` returns a clipped rect or `undefined`
 when the surface has no visible area. It does not know about host overlays;

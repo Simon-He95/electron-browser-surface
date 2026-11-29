@@ -98,9 +98,14 @@ click/fill/press/scroll. Keeping the native view unfocused is what lets a host
 composer preserve IME composition; `fill` still changes DOM focus inside the
 page.
 
-Focus the page only when the user deliberately interacts with it (native view
-mouse click is handled by Chromium). When the host needs keyboard ownership
-back:
+Focus the page only when the user deliberately interacts with it. Chromium
+handles native view mouse clicks. Right-click is the exception: a native
+`WebContentsView` does not become first responder on `context-menu`, so edit
+roles such as cut/copy/paste would target the host renderer instead of the
+page. `createBrowserSurface` focuses the page from its own `context-menu`
+listener before host listeners run; set `focusOnContextMenu: false` only when
+the host intentionally keeps keyboard focus elsewhere. When the host needs
+keyboard ownership back:
 
 - call the host window's `webContents.focus()` (`surface.focus()` is for the
   page, not the host) before focusing a composer/search input;

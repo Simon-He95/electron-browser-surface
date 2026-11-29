@@ -40,6 +40,42 @@ describe('Electron browser surface', () => {
     expect(surface.webContents.isDestroyed()).toBe(true);
   });
 
+  it('focuses the page before host context-menu listeners run by default', () => {
+    const window = {
+      isDestroyed: () => false,
+      getContentSize: () => [800, 600],
+      contentView: { addChildView: vi.fn(), removeChildView: vi.fn() },
+    } as unknown as BrowserWindow;
+    const surface = createBrowserSurface({
+      window,
+      viewConstructor: MockView as never,
+      partition: 'persist:test',
+    });
+    const contents = surface.webContents as unknown as MockContents;
+    const order: string[] = [];
+    contents.focus.mockImplementation(() => { order.push('focus'); });
+    contents.on('context-menu', () => { order.push('host'); });
+    contents.emit('context-menu');
+    expect(order).toEqual(['focus', 'host']);
+  });
+
+  it('can leave context-menu focus to the host', () => {
+    const window = {
+      isDestroyed: () => false,
+      getContentSize: () => [800, 600],
+      contentView: { addChildView: vi.fn(), removeChildView: vi.fn() },
+    } as unknown as BrowserWindow;
+    const surface = createBrowserSurface({
+      window,
+      viewConstructor: MockView as never,
+      partition: 'persist:test',
+      focusOnContextMenu: false,
+    });
+    const contents = surface.webContents as unknown as MockContents;
+    contents.emit('context-menu');
+    expect(contents.focus).not.toHaveBeenCalled();
+  });
+
   it('clips rects to the content area', () => {
     const window = {
       isDestroyed: () => false,
