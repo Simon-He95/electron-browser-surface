@@ -71,7 +71,7 @@ dialog, popover or menu is drawn over that area.
 
 ### `@simon_he/electron-browser-surface/electron`
 
-- `createBrowserSurface({ window, viewConstructor, partition, preload? })`
+- `createBrowserSurface({ window, viewConstructor, partition, preload?, focusOnContextMenu? })`
 - `surface.setBounds`, `surface.setVisible`, `surface.focus`, `surface.destroy`
 - `clipRectToWindowContent` for host layout animations
 - `handBackHostFocus` for operations that unexpectedly take OS focus

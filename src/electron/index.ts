@@ -19,6 +19,15 @@ export interface BrowserSurfaceOptions {
   preload?: string;
   /** Start hidden until the host measures the surface. */
   visible?: boolean;
+  /**
+   * Focus the page before host `context-menu` listeners run.
+   *
+   * Native views do not become first responder on right-click, while menu
+   * roles such as cut/copy/paste act on the first responder. Defaults to true
+   * so a host context menu edits the page instead of the host renderer. Set
+   * false only when the host deliberately keeps keyboard focus elsewhere.
+   */
+  focusOnContextMenu?: boolean;
 }
 
 export interface BrowserSurface {
@@ -87,6 +96,15 @@ export function createBrowserSurface(options: BrowserSurfaceOptions): BrowserSur
   view.setBounds(normalizeRect(INITIAL_BOUNDS));
   view.setVisible(options.visible ?? false);
   options.window.contentView.addChildView(view);
+
+  // Register before the host, so its context-menu listener sees a focused page.
+  // Right-click does not move first responder to a native view on macOS; menu
+  // roles then edit the host renderer instead of the page.
+  if (options.focusOnContextMenu ?? true) {
+    contents.on('context-menu', () => {
+      if (!contents.isDestroyed()) contents.focus();
+    });
+  }
 
   let closed = false;
   return {
